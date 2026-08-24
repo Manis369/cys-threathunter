@@ -1,0 +1,30 @@
+# --- Core pipeline dependencies ---
+anthropic>=0.40.0
+openai>=1.55.0
+pydantic>=2.7
+python-dotenv>=1.0
+tenacity>=8.2
+rich>=13.7
+
+# --- Static analysis tools (installable via pip) ---
+# These power the "static" half of the hybrid scan (Semgrep for general
+# code vulnerabilities, Bandit for Python-specific issues, pip-audit for
+# known-CVE Python dependencies). They are optional at runtime -- if
+# missing, CodeSentinel logs a warning and skips them -- but installing
+# them is strongly recommended for a real "industry standard" scan.
+semgrep>=1.78
+bandit>=1.7
+pip-audit>=2.7
+
+# --- Testing ---
+pytest>=8.0
+pytest-asyncio>=0.24
+
+# NOTE: gitleaks (secret scanning) is a standalone Go binary, not a pip
+# package. See README.md "Installing the static-analysis tools" section
+# for install instructions. npm audit (Node dependency CVEs) requires
+# Node.js/npm to already be installed on your system.
+#
+# Running on Azure ML (compute instance / Azure ML Studio JupyterLab)?
+# See requirements-azure.txt for optional extras (Azure Key Vault secret
+# storage, notebook helpers) and setup_azureml.sh for one-shot setup.

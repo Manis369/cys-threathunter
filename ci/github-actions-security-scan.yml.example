@@ -1,0 +1,51 @@
+# Example GitHub Actions workflow that runs CodeSentinel against the
+# checked-out repository on every push to main and on a weekly schedule.
+#
+# To use: copy this file to .github/workflows/security-scan.yml in the
+# repository you want scanned (or in a dedicated "security scans" repo
+# that this CodeSentinel checkout lives in), and add ANTHROPIC_API_KEY /
+# OPENAI_API_KEY as repository secrets.
+
+name: AI Security Scan
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"  # every Monday at 06:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  codesentinel-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out CodeSentinel
+        uses: actions/checkout@v4
+        with:
+          repository: <your-org>/codesentinel
+          path: codesentinel
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: codesentinel
+        run: pip install -r requirements.txt
+
+      - name: Run CodeSentinel against this repository
+        working-directory: codesentinel
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python main.py --repo-url "https://github.com/${{ github.repository }}.git" \
+                          --branch "${{ github.ref_name }}" \
+                          --output-dir ./reports
+
+      - name: Upload scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: codesentinel-report
+          path: codesentinel/reports/

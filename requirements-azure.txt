@@ -1,0 +1,29 @@
+# Optional extras for running CodeSentinel on Azure ML (compute instance /
+# Azure ML Studio JupyterLab). Not required to run the project elsewhere.
+#
+#   pip install -r requirements.txt -r requirements-azure.txt
+#
+# What this adds:
+#   - azure-identity / azure-keyvault-secrets: lets config.py fetch
+#     ANTHROPIC_API_KEY / OPENAI_API_KEY / GITHUB_TOKEN from an Azure Key
+#     Vault instead of a local .env file, using the compute instance's
+#     managed identity (or your `az login` session). Recommended whenever
+#     the compute instance / notebook is shared with other people, since
+#     nothing secret then needs to live in a file on disk.
+#   - nest_asyncio: safety-net only. Top-level `await` in a notebook cell
+#     (used throughout notebooks/codesentinel_quickstart.ipynb) works
+#     natively on modern Jupyter/ipykernel without this, but some
+#     environments or embedded kernels don't support it -- nest_asyncio
+#     lets `asyncio.run(...)` work even inside an already-running event
+#     loop, as a fallback.
+#   - ipykernel: needed so setup_azureml.sh can register the isolated
+#     ./.venv it creates as a selectable Jupyter kernel. Without this here,
+#     `python -m ipykernel install` inside a freshly-created empty venv
+#     would fail with ModuleNotFoundError.
+
+azure-identity>=1.19
+azure-keyvault-secrets>=4.9
+nest_asyncio>=1.6
+pandas>=2.2
+matplotlib>=3.8
+ipykernel>=6.29
